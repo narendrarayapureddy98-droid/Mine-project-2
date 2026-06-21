@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Movie Management System</title>
+    <style>
+        :root {
+            --bg-color: #1a1a2e;
+            --card-bg: #16213e;
+            --accent-color: #e94560;
+            --text-color: #ffffff;
+            --text-muted: #95a5a6;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        header h1 {
+            margin: 0;
+            color: var(--accent-color);
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .card {
+            background-color: var(--card-bg);
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+        }
+
+        .card h2 {
+            margin-top: 0;
+            margin-bottom: 20px;
+            font-size: 1.2rem;
+            border-bottom: 2px solid var(--accent-color);
+            padding-bottom: 5px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-size: 0.9rem;
+        }
+
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 10px;
+            border-radius: 4px;
+            border: 1px solid #34495e;
+            background-color: #1a1a2e;
+            color: #fff;
+            box-sizing: border-box;
+        }
+
+        button {
+            width: 100%;
+            padding: 10px;
+            background-color: var(--accent-color);
+            border: none;
+            color: white;
+            font-weight: bold;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        button:hover {
+            background-color: #ff5e7e;
+        }
+
+        .controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            gap: 10px;
+        }
+
+        .controls select {
+            padding: 8px;
+            border-radius: 4px;
+            background-color: var(--card-bg);
+            color: white;
+            border: 1px solid #34495e;
+        }
+
+        .movie-list {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        @media (max-width: 600px) {
+            .movie-list {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .movie-item {
+            background-color: #0f172a;
+            padding: 15px;
+            border-radius: 6px;
+            position: relative;
+            border-left: 4px solid var(--accent-color);
+        }
+
+        .movie-title {
+            font-size: 1.1rem;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .movie-details {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        .delete-btn {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background-color: #c0392b;
+            width: auto;
+            padding: 4px 8px;
+            font-size: 0.75rem;
+        }
+
+        .delete-btn:hover {
+            background-color: #e74c3c;
+        }
+
+        .empty-message {
+            grid-column: span 2;
+            text-align: center;
+            color: var(--text-muted);
+            padding: 40px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>🎬 Movie Management System</h1>
+    </header>
+
+    <div class="main-content">
+        <!-- Left Side: Add Movie Form -->
+        <div class="card">
+            <h2>Add New Movie</h2>
+            <form id="movieForm">
+                <div class="form-group">
+                    <label for="title">Movie Title</label>
+                    <input type="text" id="title" required placeholder="e.g., Inception">
+                </div>
+                <div class="form-group">
+                    <label for="genre">Genre</label>
+                    <select id="genre" required>
+                        <option value="">Select Genre</option>
+                        <option value="Action">Action</option>
+                        <option value="Comedy">Comedy</option>
+                        <option value="Drama">Drama</option>
+                        <option value="Sci-Fi">Sci-Fi</option>
+                        <option value="Thriller">Thriller</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="year">Release Year</label>
+                    <input type="number" id="year" required min="1888" max="2030" placeholder="e.g., 2010">
+                </div>
+                <div class="form-group">
+                    <label for="rating">Rating (1-10)</label>
+                    <input type="number" id="rating" required min="1" max="10" step="0.1" placeholder="e.g., 8.8">
+                </div>
+                <button type="submit">Add Movie</button>
+            </form>
+        </div>
+
+        <!-- Right Side: Movie List Display -->
+        <div class="card">
+            <div class="controls">
+                <h2>Movie Collection</h2>
+                <select id="filterGenre">
+                    <option value="All">All Genres</option>
+                    <option value="Action">Action</option>
+                    <option value="Comedy">Comedy</option>
+                    <option value="Drama">Drama</option>
+                    <option value="Sci-Fi">Sci-Fi</option>
+                    <option value="Thriller">Thriller</option>
+                </select>
+            </div>
+            
+            <div id="movieList" class="movie-list">
+                <!-- Movie Items Will Inject Here dynamically -->
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // System Core Application State
+    let movies = JSON.parse(localStorage.getItem('movies')) || [
+        { id: 1, title: "Interstellar", genre: "Sci-Fi", year: 2014, rating: 8.6 },
+        { id: 2, title: "The Dark Knight", genre: "Action", year: 2008, rating: 9.0 }
+    ];
+
+    const movieForm = document.getElementById('movieForm');
+    const movieList = document.getElementById('movieList');
+    const filterGenre = document.getElementById('filterGenre');
+
+    // Handle form submission to insert a entry
+    movieForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        
+        const newMovie = {
+            id: Date.now(),
+            title: document.getElementById('title').value,
+            genre: document.getElementById('genre').value,
+            year: parseInt(document.getElementById('year').value),
+            rating: parseFloat(document.getElementById('rating').value)
+        };
+
+        movies.push(newMovie);
+        saveAndRender();
+        movieForm.reset();
+    });
+
+    // Delete movie entry action
+    function deleteMovie(id) {
+        movies = movies.filter(movie => movie.id !== id);
+        saveAndRender();
+    }
+
+    // Filter array trigger
+    filterGenre.addEventListener('change', renderMovies);
+
+    // Save modifications to browser state storage
+    function saveAndRender() {
+        localStorage.setItem('movies', JSON.stringify(movies));
+        renderMovies();
+    }
+
+    // Render system interface updates
+    function renderMovies() {
+        movieList.innerHTML = '';
+        const selectedGenre = filterGenre.value;
+
+        const filteredMovies = movies.filter(movie => {
+            return selectedGenre === 'All' || movie.genre === selectedGenre;
+        });
+
+        if (filteredMovies.length === 0) {
+            movieList.innerHTML = '<div class="empty-message">No movies found in this library category.</div>';
+            return;
+        }
+
+        filteredMovies.forEach(movie => {
+            const movieItem = document.createElement('div');
+            movieItem.className = 'movie-item';
+            movieItem.innerHTML = `
+                <div class="movie-title">${movie.title}</div>
+                <div class="movie-details">
+                    Genre: ${movie.genre} <br>
+                    Year: ${movie.year} <br>
+                    Rating: ⭐ ${movie.rating}/10
+                </div>
+                <button class="delete-btn" onclick="deleteMovie(${movie.id})">Delete</button>
+            `;
+            movieList.appendChild(movieItem);
+        });
+    }
+
+    // Initial system boot layout render
+    renderMovies();
+</script>
+
+</body>
+</html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Movie Management System</title>
+    <style>
+        :root {
+            --bg-color: #1a1a2e;
+            --card-bg: #16213e;
+            --accent-color: #e94560;
+            --text-color: #ffffff;
+            --text-muted: #95a5a6;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        header h1 {
+            margin: 0;
+            color: var(--accent-color);
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .card {
+            background-color: var(--card-bg);
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+        }
+
+        .card h2 {
+            margin-top: 0;
+            margin-bottom: 20px;
+            font-size: 1.2rem;
+            border-bottom: 2px solid var(--accent-color);
+            padding-bottom: 5px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-size: 0.9rem;
+        }
+
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 10px;
+            border-radius: 4px;
+            border: 1px solid #34495e;
+            background-color: #1a1a2e;
+            color: #fff;
+            box-sizing: border-box;
+        }
+
+        button {
+            width: 100%;
+            padding: 10px;
+            background-color: var(--accent-color);
+            border: none;
+            color: white;
+            font-weight: bold;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        button:hover {
+            background-color: #ff5e7e;
+        }
+
+        .controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            gap: 10px;
+        }
+
+        .controls select {
+            padding: 8px;
+            border-radius: 4px;
+            background-color: var(--card-bg);
+            color: white;
+            border: 1px solid #34495e;
+        }
+
+        .movie-list {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        @media (max-width: 600px) {
+            .movie-list {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .movie-item {
+            background-color: #0f172a;
+            padding: 15px;
+            border-radius: 6px;
+            position: relative;
+            border-left: 4px solid var(--accent-color);
+        }
+
+        .movie-title {
+            font-size: 1.1rem;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .movie-details {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        .delete-btn {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background-color: #c0392b;
+            width: auto;
+            padding: 4px 8px;
+            font-size: 0.75rem;
+        }
+
+        .delete-btn:hover {
+            background-color: #e74c3c;
+        }
+
+        .empty-message {
+            grid-column: span 2;
+            text-align: center;
+            color: var(--text-muted);
+            padding: 40px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>🎬 Movie Management System</h1>
+    </header>
+
+    <div class="main-content">
+        <!-- Left Side: Add Movie Form -->
+        <div class="card">
+            <h2>Add New Movie</h2>
+            <form id="movieForm">
+                <div class="form-group">
+                    <label for="title">Movie Title</label>
+                    <input type="text" id="title" required placeholder="e.g., Inception">
+                </div>
+                <div class="form-group">
+                    <label for="genre">Genre</label>
+                    <select id="genre" required>
+                        <option value="">Select Genre</option>
+                        <option value="Action">Action</option>
+                        <option value="Comedy">Comedy</option>
+                        <option value="Drama">Drama</option>
+                        <option value="Sci-Fi">Sci-Fi</option>
+                        <option value="Thriller">Thriller</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="year">Release Year</label>
+                    <input type="number" id="year" required min="1888" max="2030" placeholder="e.g., 2010">
+                </div>
+                <div class="form-group">
+                    <label for="rating">Rating (1-10)</label>
+                    <input type="number" id="rating" required min="1" max="10" step="0.1" placeholder="e.g., 8.8">
+                </div>
+                <button type="submit">Add Movie</button>
+            </form>
+        </div>
+
+        <!-- Right Side: Movie List Display -->
+        <div class="card">
+            <div class="controls">
+                <h2>Movie Collection</h2>
+                <select id="filterGenre">
+                    <option value="All">All Genres</option>
+                    <option value="Action">Action</option>
+                    <option value="Comedy">Comedy</option>
+                    <option value="Drama">Drama</option>
+                    <option value="Sci-Fi">Sci-Fi</option>
+                    <option value="Thriller">Thriller</option>
+                </select>
+            </div>
+            
+            <div id="movieList" class="movie-list">
+                <!-- Movie Items Will Inject Here dynamically -->
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // System Core Application State
+    let movies = JSON.parse(localStorage.getItem('movies')) || [
+        { id: 1, title: "Interstellar", genre: "Sci-Fi", year: 2014, rating: 8.6 },
+        { id: 2, title: "The Dark Knight", genre: "Action", year: 2008, rating: 9.0 }
+    ];
+
+    const movieForm = document.getElementById('movieForm');
+    const movieList = document.getElementById('movieList');
+    const filterGenre = document.getElementById('filterGenre');
+
+    // Handle form submission to insert a entry
+    movieForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        
+        const newMovie = {
+            id: Date.now(),
+            title: document.getElementById('title').value,
+            genre: document.getElementById('genre').value,
+            year: parseInt(document.getElementById('year').value),
+            rating: parseFloat(document.getElementById('rating').value)
+        };
+
+        movies.push(newMovie);
+        saveAndRender();
+        movieForm.reset();
+    });
+
+    // Delete movie entry action
+    function deleteMovie(id) {
+        movies = movies.filter(movie => movie.id !== id);
+        saveAndRender();
+    }
+
+    // Filter array trigger
+    filterGenre.addEventListener('change', renderMovies);
+
+    // Save modifications to browser state storage
+    function saveAndRender() {
+        localStorage.setItem('movies', JSON.stringify(movies));
+        renderMovies();
+    }
+
+    // Render system interface updates
+    function renderMovies() {
+        movieList.innerHTML = '';
+        const selectedGenre = filterGenre.value;
+
+        const filteredMovies = movies.filter(movie => {
+            return selectedGenre === 'All' || movie.genre === selectedGenre;
+        });
+
+        if (filteredMovies.length === 0) {
+            movieList.innerHTML = '<div class="empty-message">No movies found in this library category.</div>';
+            return;
+        }
+
+        filteredMovies.forEach(movie => {
+            const movieItem = document.createElement('div');
+            movieItem.className = 'movie-item';
+            movieItem.innerHTML = `
+                <div class="movie-title">${movie.title}</div>
+                <div class="movie-details">
+                    Genre: ${movie.genre} <br>
+                    Year: ${movie.year} <br>
+                    Rating: ⭐ ${movie.rating}/10
+                </div>
+                <button class="delete-btn" onclick="deleteMovie(${movie.id})">Delete</button>
+            `;
+            movieList.appendChild(movieItem);
+        });
+    }
+
+    // Initial system boot layout render
+    renderMovies();
+</script>
+
+</body>
+</html>
